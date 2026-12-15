@@ -201,8 +201,8 @@ def draw_text(cv, text, cx, y, scale, color):
         for row, line in enumerate(glyph):
             for col, bit in enumerate(line):
                 if bit == "#":
-                    cv.rrect(x + col * scale, y + row * scale,
-                             scale, scale, scale * 0.32, color)
+                    cv.rrect(x + col * scale - scale * 0.14, y + row * scale,
+                             scale * 1.28, scale, scale * 0.4, color)
         x += 6 * scale
 
 
@@ -256,7 +256,8 @@ def draw_sofa(cv, rng):
     cv.line(610, 644, 774, 644, 5, SOFA_DARK)
     for x in (36, 778):                             # arms
         cv.o_rrect(x, 506, 210, 302, 68, SOFA, ow=8)
-        cv.o_ellipse(x + 105, 522, 106, 40, SOFA_LIGHT, ow=6)
+        cv.o_rrect(x + 14, 494, 182, 62, 30, SOFA_LIGHT, ow=6)  # armrest pad
+        cv.line(x + 34, 528, x + 176, 528, 5, SOFA_DARK)
         cv.arc(x + 105, 672, 72, 122, -64, 244, 5, SOFA_DARK)
 
 
@@ -290,12 +291,17 @@ def draw_explosion(cv, rng):
     spring = [(262, 484), (238, 452), (270, 428), (242, 400), (272, 374)]
     cv.polyline(spring, 7, (120, 128, 142))
     cv.polyline(spring, 3, (196, 204, 218))
-    # the burst itself: a ring of fluff around where the dog will sit
+    # the burst itself: a ring of fluff around where the dog will sit,
+    # piled high enough to erupt past his shoulders on both sides
     fluff_pile(cv, 512, 640, 210, 62, rng, 16)
     fluff(cv, 330, 552, 56, rng)
     fluff(cv, 698, 548, 58, rng)
     fluff(cv, 322, 462, 44, rng)
     fluff(cv, 706, 458, 46, rng)
+    fluff(cv, 356, 486, 52, rng)
+    fluff(cv, 672, 482, 54, rng)
+    fluff(cv, 300, 610, 48, rng)
+    fluff(cv, 728, 606, 50, rng)
 
 
 def draw_dog(cv, rng):
@@ -316,8 +322,10 @@ def draw_dog(cv, rng):
              (572, 496), (580, 448), (512, 424)]
     cv.poly(chest, CREAM)                           # chest ruff zigzag
     # front legs planted straight, paws together like a statue
-    cv.o_rrect(444, 596, 54, 158, 24, GOLD_LIGHT, ow=6)
-    cv.o_rrect(526, 596, 54, 158, 24, GOLD_LIGHT, ow=6)
+    cv.o_rrect(444, 596, 54, 158, 24, GOLD, ow=6)
+    cv.o_rrect(526, 596, 54, 158, 24, GOLD, ow=6)
+    cv.line(486, 620, 486, 736, 6, GOLD_DARK)       # leg shading
+    cv.line(568, 620, 568, 736, 6, GOLD_DARK)
     cv.o_ellipse(471, 758, 50, 27, CREAM, ow=6)
     cv.o_ellipse(553, 758, 50, 27, CREAM, ow=6)
     # hind paws splayed either side
@@ -367,14 +375,17 @@ def draw_dog(cv, rng):
         cv.ellipse(ex - 18, 331, 4, 4, WHITE)
         cv.ellipse(ex, 310, 34, 20, GOLD)           # heavy upper lid
         cv.arc(ex, 318, 33, 24, 195, 345, 6, INK)   # lid line
-    # raised, butter-wouldn't-melt eyebrows
-    cv.arc(452, 282, 34, 20, 200, 330, 8, GOLD_DARK)
-    cv.arc(572, 282, 34, 20, 210, 340, 8, GOLD_DARK)
+    # raised, butter-wouldn't-melt eyebrows; the left one protests harder
+    cv.arc(452, 274, 36, 22, 195, 335, 9, GOLD_DARK)
+    cv.arc(572, 286, 34, 19, 212, 338, 8, GOLD_DARK)
 
     # evidence worn as accessories
     fluff(cv, 424, 224, 30, rng)                    # fluff hat
     fluff(cv, 650, 452, 26, rng)                    # on the ear
     fluff(cv, 560, 392, 15, rng)                    # on the cheek
+    # and a tuft of stuffing still hanging from the corner of his mouth
+    fluff(cv, 572, 452, 17, rng)
+    cv.polyline([(560, 440), (574, 458), (566, 478)], 5, FLUFF_SHADE)
 
 
 def draw_torn_front(cv, rng):
@@ -419,6 +430,12 @@ def draw_scatter(cv, rng):
     fluff_pile(cv, 250, 824, 150, 40, rng, 7)       # floor drifts
     fluff_pile(cv, 790, 830, 150, 40, rng, 7)
     fluff_pile(cv, 512, 884, 240, 34, rng, 6)
+    # paw prints pressed into the drift, leading away from the scene
+    for px, py, flip in [(356, 906, 1), (452, 934, -1), (556, 908, 1),
+                         (656, 936, -1)]:
+        cv.ellipse(px, py, 17, 12, FLUFF_SHADE)
+        for tx in (-16, 0, 16):
+            cv.ellipse(px + tx, py - 17, 7, 9, FLUFF_SHADE)
     fluff(cv, 146, 462, 34, rng)                    # on the sofa arms
     fluff(cv, 878, 458, 36, rng)
     scrap = [(842, 262), (892, 238), (884, 282), (916, 300), (862, 316),
@@ -428,11 +445,12 @@ def draw_scatter(cv, rng):
 
 
 def draw_bubble(cv):
-    tail = [(648, 178), (700, 178), (600, 398)]
+    # tail lands beside the muzzle, not through the cheek
+    tail = [(668, 176), (724, 176), (614, 424)]
     cv.o_poly(tail, WHITE, ow=6)
     cv.o_rrect(322, 34, 648, 156, 62, WHITE, ow=7)
-    draw_text(cv, "IT WAS LIKE THAT", 646, 62, 6, INK)
-    draw_text(cv, "WHEN I GOT HERE.", 646, 122, 6, INK)
+    draw_text(cv, "IT WAS LIKE THAT", 646, 60, 6.15, INK)
+    draw_text(cv, "WHEN I GOT HERE.", 646, 120, 6.15, INK)
 
 
 def render():
@@ -468,8 +486,16 @@ def write_png(path, rgb):
 
 
 def main():
-    out = os.environ.get("ENTRY_OUTPUT", "/output/entry.png")
-    size = write_png(out, render())
+    out = os.environ.get("ENTRY_OUTPUT")
+    if not out:
+        folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+        out = os.path.join(folder, "entry.png")
+    try:
+        size = write_png(out, render())
+    except OSError:
+        os.makedirs("out", exist_ok=True)
+        out = os.path.join("out", "entry.png")
+        size = write_png(out, render())
     print(f"wrote {out} ({size} bytes)")
 
 
